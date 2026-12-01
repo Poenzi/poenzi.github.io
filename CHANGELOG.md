@@ -172,6 +172,13 @@ Feedback, verbatim: "the commission sections looks really terrible and i want a 
 - **`reach` per tier** in `site.yaml` sets where each size ends on the guide piece, in percent from the top. Without it the sizes are spaced evenly.
 - **The request logic moved to `src/lib/order.ts`** so both sheets share it. Ticket and bill stays in the panel until she confirms the switch.
 
+### 2026-12-02: live on GitHub Pages, size guide dims
+
+Feedback, verbatim: "on the commission section the sample image doesnt go opaque when i click the different sizes"
+
+- **Published** at poenzi.github.io from a fresh public repo, deployed by `.github/workflows/deploy.yml` on every push to `main`.
+- **The size guide dims the art below the picked size,** as the mockup did. Asked first, since it breaks the "never tinted" rule below; the client chose the dimming. It is the one exception: the example piece on the size guide only.
+
 ## Decisions worth keeping for the next client
 
 - **Ask before building.** Find out the client's medium, the currency, how they deliver work, and who will update the site. Those answers shape the content model more than any visual choice does.
