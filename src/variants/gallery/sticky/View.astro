@@ -1,0 +1,35 @@
+---
+// The art stays in place on the left while the titles scroll normally on the right.
+import './style.css';
+import Filters from '../../../components/Filters.astro';
+import Piece from '../../../components/Piece.astro';
+import { metaFor, pieces, standinNote } from '../../../lib/content';
+---
+
+<div class="head">
+  <h2 class="display display-l" data-reveal>Work</h2>
+  <Filters />
+</div>
+<div class="scene">
+  <div class="stage">
+    {
+      pieces.map((p) => (
+        <div class="art" data-category={p.category}>
+          <Piece piece={p} sizes="(min-width: 900px) 55vw, 90vw" />
+        </div>
+      ))
+    }
+  </div>
+  <ol class="list">
+    {
+      pieces.map((p) => (
+        <li class="block" data-piece={p.id} data-category={p.category}>
+          <Piece class="thumb" piece={p} size="card" sizes="90vw" />
+          <h3 class="display display-m"><button type="button" class="open">{p.title}</button></h3>
+          {metaFor(p) && <p>{metaFor(p)}</p>}
+          {standinNote(p) && <p>{standinNote(p)}</p>}
+        </li>
+      ))
+    }
+  </ol>
+</div>

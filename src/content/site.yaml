@@ -1,0 +1,122 @@
+# Site settings. Change the text after each colon and keep the indentation as it is.
+# Lines that start with # are notes for you and never show on the site.
+# If something is typed wrong, the site keeps the last working version and the
+# GitHub Actions tab says which line to fix.
+
+# true labels prices and terms as samples. Everything below comes from your commission sheet.
+sample_content: false
+
+artist:
+  name: Poen Riz
+  handle: BuRat286             # your handle without the @ (optional)
+  tagline: Semi-realism, drawn in Clip Studio Paint and Ibis Paint.
+  bio: >                       # put your own words here: who you are and what you love drawing
+    I draw characters in semi-realism.
+  portrait: colored/14.webp    # the piece shown beside About, written as folder/file
+  facts:                       # short label and value pairs shown under About
+    - { label: Style, value: Semi-realism }
+    - { label: Tools, value: "Clip Studio Paint, Ibis Paint" }
+    - { label: Draws, value: "Humans, humanoids, furries and couples" }
+    - { label: Payment, value: "GCash, in PHP" }
+
+commissions:
+  status: open                 # open, closed or waitlist
+  slots: 5                     # how many spots are free right now (optional)
+  currency: PHP
+  # Safe for work prices. NSFW is handled by message only (see will_draw).
+  tiers:
+    - name: Headshot
+      sketch: 350
+      rendered: 675
+      example: colored/02.webp  # closest to a headshot; swap for a tighter crop when you have one
+      reach: 24                 # size guide: how far down the full body piece this size reaches, in percent
+    - name: Bust-up
+      sketch: 450
+      rendered: 900
+      example: colored/18.webp
+      reach: 38
+    - name: Half body
+      sketch: 675
+      rendered: 1350
+      example: colored/09.webp
+      reach: 58
+    - name: Full body
+      sketch: 900
+      rendered: 1800
+      example: colored/16.webp
+      reach: 100
+  extra_character:             # added once per extra character
+    sketch: 125
+    rendered: 225
+  backgrounds:                 # rendered pieces only. Put a number in place of "ask" once you set a price.
+    - name: Simple
+      price: ask
+    - name: Detailed
+      price: ask
+  process:
+    - Fill in the form on this page, copy the message, and send it to me on Messenger with your references.
+    - I reply with a quote and my GCash details.
+    - Send your GCash reference number or a screenshot. Work starts once payment is confirmed. Pieces over 1,500 PHP can be paid 50% upfront and 50% before the final file.
+    - I send updates at sketch, base color and shading for you to approve.
+    - You get the final PNG.
+  turnaround: Sketch about 1 week. Rendered headshot or bust-up 2 to 3 weeks, half or full body 3 to 5 weeks. With a detailed background up to 2 months. Rush orders cost extra.
+  payment: [GCash]
+  will_draw:
+    - Humans, humanoids and furries
+    - Couple pairs (MLM, WLW, MLW and more)
+    - "NSFW for adult clients (18+) only: ask me by message"
+    - Other ideas, ask first
+  wont_draw:
+    - Sexual content involving minors, childlike features or aged-up minors
+    - Real people in sexual or defamatory content
+    - Hateful content
+    - Clean line art
+    - Copying another artist's style
+  delivery: Final art as a PNG file.
+  terms:
+    - "By sending payment, you confirm you've read and agree to these terms. I may update them, but changes won't apply to commissions already paid."
+    - "No AI. Never use my art to train, feed or generate with AI, AI edits, or uploads to AI sites."
+    - "Right to refuse. I can decline any request."
+    - "References. Send clear references. Changes caused by unclear or missing references count toward your revisions. If the character isn't yours, you must have the owner's permission."
+    - "Payment. Work starts after payment is confirmed (send your GCash reference number or screenshot). Slots aren't held until then. Pieces over 1,500 PHP can be paid 50% upfront and 50% before the final file is sent."
+    - "Age rule. NSFW and gore are for clients 18+. I may ask for proof of age and will delete it once verified. Lying about your age means cancellation with no refund and a blacklist."
+    - "Turnaround. The clock starts when payment and complete references are in. Sketch: about 1 week. Rendered headshot or bust-up: 2 to 3 weeks. Rendered half or full body: 3 to 5 weeks. With a detailed background: up to 2 months. Rush orders cost extra, quoted before I start."
+    - "Updates. I send updates at sketch, base color and shading. Please approve each stage. Changes to pose, outfit or design are only accepted at sketch stage. If you don't reply within 30 days of final delivery, the piece is considered approved."
+    - "Revisions. Two minor revisions (colors, expressions, small tweaks) at sketch stage are included. Extra minor revisions cost +10%. Major or sudden changes after approval (pose, outfit, design) cost +20%."
+    - "Communication. If you're silent for 7 days, the commission is paused. After 30 days it's cancelled with no refund. If I go 14 days without an update after you've messaged me, you may request a refund."
+    - "Refunds. Before work starts: full refund. After sketch begins: 85%. After base colors: no refund. If I cancel, or miss the agreed turnaround without telling you: full refund. Refunds are paid via GCash within 14 days."
+    - "Usage rights. I keep the copyright. You get personal use (profile pictures, personal posts) with credit. I may post the work in my portfolio and social media (NSFW only with your permission). Commercial use (prints, merch, monetized streams, VTuber models, ads, resale) is not allowed unless agreed in writing beforehand, usually at extra cost."
+    - "Delivery. Final art is sent as PNG. Don't crop out my signature, edit the piece, or claim it as your own."
+    - "Violations. If you break these terms (AI use, lying about your age, bad-faith payment disputes, harassment), I may stop work immediately with no refund for work done, and may decline future commissions from you."
+
+contact:
+  messenger: https://m.me/BuRat286   # the commission form sends people here to paste their message
+  # email: you@example.com          # optional, shows on the Contact section when set
+  socials:
+    - label: Facebook
+      url: https://www.facebook.com/BuRat286
+
+# The look of the site. The Design panel's "Copy settings" button writes this block for you.
+# lab: true shows the Design panel with every choice; a list such as [intro, transition] opens only those
+# groups and keeps the rest as set below; false ships only the choices below with no panel.
+design:
+  lab: false
+  nav: dock
+  hero: stack
+  gallery: focus
+  commissions: guide
+  backdrop: gradient-waves
+  reveal: zoom
+  cursor: splash
+  intro: signature
+  transition: wave
+  palette: custom
+  type: italiana
+  shape: soft
+  smooth: true
+  follow: false
+  # 60-30-10: navy background (60), deeper blue panels and section bands (30), mint highlights (10), gold text
+  bg: "#081e3a"
+  surface: "#143a66"
+  ink: "#ecd39c"
+  accent: "#91d9a3"

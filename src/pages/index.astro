@@ -1,0 +1,95 @@
+---
+import '@fontsource-variable/azeret-mono';
+import '@fontsource-variable/figtree';
+import '@fontsource/italiana';
+import '../design/base.css';
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Slot from '../components/Slot.astro';
+import Panel from '../design/Panel.astro';
+import { colorsOf, cssVars } from '../design/design';
+import { checkDesign, options } from '../design/registry';
+import Piece from '../components/Piece.astro';
+import { pieces, portrait, site, usingStandins } from '../lib/content';
+import { sheet } from '../lib/sheet';
+import { paletteOf } from '../lib/palette';
+
+const { lab: labSetting, ...design } = site.design;
+const lab = labSetting === true || (Array.isArray(labSetting) && labSetting.length > 0);
+const open = Array.isArray(labSetting) ? labSetting : null;
+checkDesign(design);
+
+// three colors per piece, for "colors follow the art"; the featured piece doubles as the "From the art" palette
+const tints = Object.fromEntries(
+  await Promise.all(
+    pieces.map(async (p) => {
+      const pal = await paletteOf(p);
+      return [p.id, { bg: pal.ground, ink: pal.ink, accent: pal.accent }] as const;
+    }),
+  ),
+);
+const art = tints[pieces[0].id];
+const colors = colorsOf(design, art);
+const root = {
+  'data-type': design.type,
+  'data-shape': design.shape,
+  'data-scheme': colors.dark ? 'dark' : 'light',
+  style: Object.entries(cssVars(colors)).map(([k, v]) => `${k}:${v}`).join(';'),
+};
+const { artist, contact } = site;
+---
+
+<Base themeColor={colors.bg} root={root}>
+  {/* a shared link opens straight in its own design instead of flashing the default first */}
+  {/* dev only: React parts are mounted from plain scripts, not Astro islands, so the dev server's React refresh hook must be set up by hand */}
+  {import.meta.env.DEV && <script is:inline type="module" slot="head" set:html={`import R from '${import.meta.env.BASE_URL}@react-refresh'; R.injectIntoGlobalHook(window); window.$RefreshReg$ = () => {}; window.$RefreshSig$ = () => (t) => t; window.__vite_plugin_react_preamble_installed__ = true;`} />}
+  {lab && <script is:inline slot="head">if (location.search) { document.documentElement.classList.add('booting'); setTimeout(function () { document.documentElement.classList.remove('booting'); }, 3000); }</script>}
+
+  <div id="fx-backdrop" aria-hidden="true"></div>
+  {/* covers the first paint while an intro animation is chosen and shows load progress; the intro removes it, and CSS gives up after 10s */}
+  {(design.intro !== 'none' || open?.includes('intro')) && <div id="intro-cover" aria-hidden="true"><span class="loader-bar"><i></i></span></div>}
+  <Slot name="nav" label="Navigation" />
+
+  <main id="top">
+    <Slot name="hero" label="Introduction" />
+    <Slot name="gallery" label="Work" id="work" />
+    <section id="about" class="about" aria-labelledby="about-h">
+      <div class="about-text">
+        <h2 id="about-h" class="display display-l" data-reveal>About</h2>
+        <p class="about-bio" data-reveal>{artist.bio}</p>
+        {artist.facts.length > 0 && <dl class="about-facts" data-reveal>{artist.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+        <p class="about-status" data-reveal>{sheet.statusText}{sheet.slotsText && `, ${sheet.slotsText}`}.</p>
+        <div class="about-links" data-reveal>
+          <a class="btn btn-accent" href="#commissions">See prices</a>
+          {contact.messenger && <a class="btn btn-ghost" href={contact.messenger} target="_blank" rel="noopener">Message on Messenger</a>}
+          {contact.socials.map((s) => <a class="btn btn-ghost" href={s.url} target="_blank" rel="me noopener">{s.label}</a>)}
+        </div>
+      </div>
+      {portrait && <div class="about-art"><Piece piece={portrait} sizes="(min-width: 900px) 38vw, 92vw" /></div>}
+    </section>
+    <Slot name="commissions" label="Commissions" id="commissions" />
+    <section id="contact" class="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h" class="display display-l" data-reveal>Contact</h2>
+      <p class="contact-lead">{contact.messenger ? <>Message me on Facebook. For a commission, build your message in the <a href="#commissions">commission form</a> first.</> : 'Send your idea, your references and the tier you want.'}</p>
+      {contact.email && <p class="contact-email display" data-reveal><a href={`mailto:${contact.email}`}>{contact.email}</a></p>}
+      <div class="contact-row">
+        {contact.messenger && <a class="btn btn-accent" href={contact.messenger} target="_blank" rel="noopener">Message on Messenger</a>}
+        {contact.email && <button type="button" class="btn" data-copy={contact.email}>Copy email</button>}
+        {contact.form && <a class="btn btn-ghost" href={contact.form} rel="noopener">Request form</a>}
+      </div>
+      {contact.socials.length > 0 && <ul class="contact-socials">{contact.socials.map((s) => <li><a href={s.url} rel="me noopener">{s.label}</a></li>)}</ul>}
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>&copy; {new Date().getFullYear()} {artist.name}</p>
+    {usingStandins && <p>Stand-in artwork: public domain, Art Institute of Chicago.</p>}
+  </footer>
+  <Lightbox />
+  {lab && <Panel />}
+  <script type="application/json" id="design-boot" set:html={JSON.stringify({ design, lab, open, options, art, tints })} />
+</Base>
+
+<script>
+  import '../design/runtime';
+</script>

@@ -1,0 +1,66 @@
+.commissions-ticket { padding: clamp(5rem, 12vw, 9rem) var(--gutter); }
+.commissions-ticket .head { display: grid; gap: 0.7rem; justify-items: start; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.commissions-ticket .status { margin: 0; font-size: 1.15rem; color: var(--soft); }
+.commissions-ticket .sample { margin: 0; padding: 0.4rem 0.6rem; border-radius: calc(var(--radius) * 0.5); box-shadow: inset 0 0 0 1px var(--line); font: 500 0.75rem/1 var(--font-mono); color: var(--soft); }
+.commissions-ticket .cols { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.commissions-ticket .ticket { display: grid; gap: 1.1rem; padding: clamp(1.1rem, 2.5vw, 1.75rem); border-radius: calc(var(--radius) * 1.4); background: var(--surface); box-shadow: var(--shadow); }
+.commissions-ticket .ticket label, .commissions-ticket .ticket legend, .commissions-ticket .total-label { display: block; font-size: 0.85rem; color: var(--soft); margin: 0 0 0.35rem; padding: 0; }
+.commissions-ticket select, .commissions-ticket input:is([type='text'], [type='number']), .commissions-ticket textarea { width: 100%; min-height: 2.9rem; padding: 0 0.8rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-btn); }
+.commissions-ticket fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.commissions-ticket .ticket .check { display: flex; gap: 0.6rem; align-items: center; padding: 0.3rem 0; margin: 0; color: var(--ink); font-size: 1rem; }
+.commissions-ticket .check input { accent-color: var(--accent); }
+.commissions-ticket .sum { display: inline-block; font-size: 2.4rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.commissions-ticket .note { margin: 0; font-size: 0.85rem; color: var(--soft); }
+.commissions-ticket .acts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+.commissions-ticket .act { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
+.commissions-ticket .act + .act { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.commissions-ticket .act-art { height: 6.5rem; display: grid; place-items: center; }
+.commissions-ticket .act-art picture { display: contents; }
+/* a definite height lets the image reserve its width from its own proportions before it loads */
+.commissions-ticket .act-art img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+.commissions-ticket .act-text h3 { font-size: 1.15rem; font-weight: 660; }
+.commissions-ticket .act-text p { margin: 0.2rem 0 0; color: var(--soft); font-size: 0.93rem; }
+.commissions-ticket .act-text .small { font-size: 0.82rem; }
+.commissions-ticket .act-price { margin: 0; display: grid; gap: 0.25rem; justify-items: end; font-variant-numeric: tabular-nums; }
+.commissions-ticket .act-price div { display: flex; gap: 0.6rem; align-items: baseline; }
+.commissions-ticket .act-price dt { font-size: 0.8rem; color: var(--soft); }
+.commissions-ticket .act-price dd { margin: 0; font-size: 1.25rem; font-weight: 730; }
+.commissions-ticket .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.75rem; margin-top: 2.5rem; }
+.commissions-ticket .terms h3 { font-size: 1.05rem; font-weight: 660; margin-bottom: 0.6rem; }
+.commissions-ticket .steps, .commissions-ticket .list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--soft); }
+.commissions-ticket .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.commissions-ticket .plain li { display: flex; justify-content: space-between; gap: 1.5rem; }
+.commissions-ticket .plain li span:last-child { color: var(--soft); text-align: right; }
+.commissions-ticket .facts { margin: 0; display: grid; gap: 0.8rem; align-content: start; }
+.commissions-ticket .facts dt { font-size: 0.85rem; color: var(--soft); }
+.commissions-ticket .facts dd { margin: 0; }
+
+@media (max-width: 899px) {
+  /* phones: prices first, then the form, then the terms */
+  .commissions-ticket .cols { grid-template-columns: minmax(0, 1fr); }
+  .commissions-ticket .bill { display: contents; }
+  .commissions-ticket .acts { order: -1; }
+  .commissions-ticket .terms, .commissions-ticket .tos-full { order: 1; margin-top: 0.5rem; }
+  .commissions-ticket .act { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .commissions-ticket .act-price { grid-column: 2; justify-items: start; }
+  .commissions-ticket .act-art { height: 5.5rem; }
+}
+
+/* whole rows are the tap target on phones */
+.commissions-ticket .ticket label:has(input:is([type='checkbox'], [type='radio'])) { min-height: 44px; }
+.commissions-ticket .ticket input:is([type='checkbox'], [type='radio']) { width: 1.15rem; height: 1.15rem; }
+
+/* request builder */
+.commissions-ticket textarea { padding: 0.65rem 0.8rem; resize: vertical; line-height: 1.45; }
+.commissions-ticket select:disabled { opacity: 0.5; }
+.commissions-ticket .hint { color: var(--soft); opacity: 0.8; }
+.commissions-ticket .pair { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.commissions-ticket .pair legend { width: 100%; }
+.commissions-ticket .ticket .tos a { color: var(--accent); }
+.commissions-ticket .message textarea { font: 0.85rem/1.5 var(--font-mono); color: var(--soft); }
+.commissions-ticket .send { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.commissions-ticket .send .btn { flex: 1 1 10rem; justify-content: center; }
+.commissions-ticket .send .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.commissions-ticket .tos-full { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.commissions-ticket .tos-full summary { cursor: pointer; font-size: 1.05rem; font-weight: 660; padding-block: 0.7rem; }
+.commissions-ticket .tos-full .steps { margin-top: 0.75rem; gap: 0.6rem; }

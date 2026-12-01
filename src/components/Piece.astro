@@ -1,0 +1,37 @@
+---
+// One artwork: the picture at a standard size, wrapped in a link that opens the viewer.
+// Every layout uses this so image files are shared between layouts and art is never cropped.
+import { getImage, Picture } from 'astro:assets';
+import { altFor, metaFor, standinNote, type Work } from '../lib/content';
+
+interface Props {
+  piece: Work;
+  /** thumb: tiny examples. card: gallery items. big: hero-sized. */
+  size?: 'thumb' | 'card' | 'big';
+  /** override the responsive sizes hint when the layout is unusual */
+  sizes?: string;
+  /** load right away (only for art in the first screen of an active layout) */
+  eager?: boolean;
+  /** false renders just the picture, with no viewer link */
+  link?: boolean;
+  class?: string;
+}
+
+const WIDTHS = { thumb: [240, 480], card: [420, 720, 1080], big: [640, 960, 1400] };
+// AVIF takes seconds per image to encode, which the dev server does on every first view; builds keep it
+const FORMATS: ('avif' | 'webp')[] = import.meta.env.DEV ? ['webp'] : ['avif', 'webp'];
+const SIZES = { thumb: '8rem', card: '(min-width: 900px) 42vw, 92vw', big: '(min-width: 900px) 52vw, 100vw' };
+const { piece: p, size = 'card', sizes = SIZES[size], eager = false, link = true, class: cls } = Astro.props;
+const alt = altFor(p);
+const large = link ? (await getImage({ src: p.image, width: 1800, format: 'webp' })).src : undefined;
+---
+
+{
+  link ? (
+    <a class={cls} href={large} data-lightbox data-title={p.title} data-meta={metaFor(p)} data-credit={standinNote(p)} data-alt={alt}>
+      <Picture src={p.image} formats={FORMATS} widths={WIDTHS[size]} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+    </a>
+  ) : (
+    <Picture class={cls} src={p.image} formats={FORMATS} widths={WIDTHS[size]} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+  )
+}

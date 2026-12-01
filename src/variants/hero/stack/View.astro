@@ -1,0 +1,33 @@
+---
+// Name on the left, a draggable stack of her first six pieces on the right.
+import './style.css';
+import { getImage } from 'astro:assets';
+import Piece from '../../../components/Piece.astro';
+import { altFor, pieces, site } from '../../../lib/content';
+import { sheet } from '../../../lib/sheet';
+
+interface Props {
+  active: boolean;
+}
+const { active } = Astro.props;
+const cards = await Promise.all(
+  pieces.slice(0, 6).map(async (p) => ({
+    src: (await getImage({ src: p.image, width: 720, format: 'webp' })).src,
+    alt: altFor(p),
+    w: p.image.width,
+    h: p.image.height,
+  })),
+);
+---
+
+<div class="stage" data-cards={JSON.stringify(cards)}>
+  <Piece piece={pieces[0]} size="big" eager={active} class="fallback" />
+</div>
+<div class="copy">
+  <h1 class="display display-xl">{site.artist.name}</h1>
+  <p class="tagline">{site.artist.tagline}</p>
+  <div class="act">
+    <a class="btn btn-accent btn-shine" href="#commissions">See prices</a>
+    <p class="status">{sheet.slotsText ? `${sheet.statusText}, ${sheet.slotsText}` : sheet.statusText}</p>
+  </div>
+</div>

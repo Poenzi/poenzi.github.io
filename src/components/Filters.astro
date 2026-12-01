@@ -1,0 +1,10 @@
+---
+// Colored / Sketches / All buttons. Wire them with bindFilters() from lib/ui; the pressed one applies on load.
+---
+
+<div class="filters" role="group" aria-label="Show colored work or sketches">
+  <button class="chip" type="button" data-filter="colored" aria-pressed="true">Colored</button>
+  <button class="chip" type="button" data-filter="sketch" aria-pressed="false">Sketches</button>
+  <button class="chip" type="button" data-filter="all" aria-pressed="false">All</button>
+  <p class="sr-only" aria-live="polite" data-announce></p>
+</div>

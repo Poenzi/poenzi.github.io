@@ -1,0 +1,22 @@
+.nav-dock .dock { position: fixed; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: 0; right: var(--dp-w, 0px); z-index: 20; display: flex; justify-content: center; padding-inline: 1rem; pointer-events: none; }
+.nav-dock .pill { pointer-events: auto; display: flex; align-items: center; gap: clamp(0.8rem, 2vw, 1.6rem); padding: 0.15rem 1.3rem; max-width: 100%; background: var(--surface); border-radius: var(--radius-btn); box-shadow: var(--shadow); font-size: 0.9rem; transition: transform 0.5s var(--ease); }
+.nav-dock .dock.is-away .pill { transform: translateY(calc(100% + 2rem)); }
+.nav-dock .mark { font-weight: 700; text-decoration: none; white-space: nowrap; }
+.nav-dock nav { display: flex; gap: clamp(0.7rem, 1.6vw, 1.3rem); }
+.nav-dock .mark, .nav-dock nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.nav-dock nav a { text-decoration: none; color: var(--soft); transition: color 0.2s; }
+/* the page keeps room at the bottom so the dock never covers the last lines */
+:root:has(.nav-dock:not([hidden])) .foot { padding-bottom: 6rem; }
+.nav-dock nav a:hover, .nav-dock nav a[aria-current='true'] { color: var(--ink); }
+
+@media (max-width: 899px) {
+  /* clear of the Design panel button in the bottom corner, when the panel is on */
+  :root:has(.dp-open) .nav-dock .dock { bottom: 4.5rem; }
+}
+@media (max-width: 520px) {
+  .nav-dock .mark { display: none; }
+  .nav-dock .pill { padding-inline: 1rem; font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-dock .pill { transition: none; }
+}

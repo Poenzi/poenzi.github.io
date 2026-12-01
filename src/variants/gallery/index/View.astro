@@ -1,0 +1,42 @@
+---
+// A sticky preview on the left and a plain list of titles on the right. Pointing at a title shows its piece.
+import './style.css';
+import Filters from '../../../components/Filters.astro';
+import Piece from '../../../components/Piece.astro';
+import { metaFor, pieces, standinNote } from '../../../lib/content';
+---
+
+<div class="head">
+  <h2 class="display display-l" data-reveal>Work</h2>
+  <Filters />
+</div>
+<div class="scene">
+  <div class="preview">
+    {
+      pieces.map((p) => (
+        <figure class="art" data-category={p.category}>
+          <Piece piece={p} sizes="(min-width: 900px) 55vw, 90vw" />
+          <figcaption>
+            <strong>{p.title}</strong>
+            {metaFor(p) && <span>{metaFor(p)}</span>}
+            {standinNote(p) && <span>{standinNote(p)}</span>}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+  <ol class="titles">
+    {
+      pieces.map((p) => (
+        <li class="row" data-piece={p.id} data-category={p.category}>
+          <Piece class="thumb" piece={p} size="thumb" sizes="8rem" />
+          <div class="words">
+            <h3 class="display"><button type="button" class="open">{p.title}</button></h3>
+            {metaFor(p) && <p>{metaFor(p)}</p>}
+            {standinNote(p) && <p>{standinNote(p)}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>

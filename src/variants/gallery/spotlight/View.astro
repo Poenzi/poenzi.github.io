@@ -1,0 +1,32 @@
+---
+// One large piece at a time in a pinned scene, with its title and a clickable list of all titles beside it.
+import './style.css';
+import Filters from '../../../components/Filters.astro';
+import Piece from '../../../components/Piece.astro';
+import { metaFor, pieces, standinNote } from '../../../lib/content';
+---
+
+<div class="head">
+  <h2 class="display display-l" data-reveal>Work</h2>
+  <Filters />
+</div>
+<div class="scene">
+  <ol class="shots">
+    {
+      pieces.map((p) => (
+        <li class="item" data-piece={p.id} data-category={p.category}>
+          <Piece piece={p} sizes="(min-width: 900px) 55vw, 90vw" />
+          <div class="label">
+            <h3>{p.title}</h3>
+            {metaFor(p) && <p>{metaFor(p)}</p>}
+            {standinNote(p) && <p>{standinNote(p)}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="side">
+    <div class="now" aria-live="polite"></div>
+    <div class="index"></div>
+  </div>
+</div>

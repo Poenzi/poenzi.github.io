@@ -1,0 +1,31 @@
+---
+import { site } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  themeColor?: string;
+  /** extra attributes for <html>, such as the design's data-type and color variables */
+  root?: Record<string, string>;
+}
+const { title = `${site.artist.name} | Art and commissions`, description = site.artist.tagline, themeColor = '#111111', root = {} } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<html lang="en" {...root}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

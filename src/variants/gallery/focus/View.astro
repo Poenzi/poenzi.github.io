@@ -1,0 +1,30 @@
+---
+// A pinned reel: one piece centered, its neighbours smaller and dimmed at the sides. Scrolling slides it along, a link skips past it. On phones it is a sideways swipe row.
+import './style.css';
+import Filters from '../../../components/Filters.astro';
+import Piece from '../../../components/Piece.astro';
+import { metaFor, pieces, standinNote } from '../../../lib/content';
+---
+
+<div class="head">
+  <h2 class="display display-l" data-reveal>Work</h2>
+  <Filters />
+  <a class="chip skip" href="#commissions">Skip to commissions</a>
+</div>
+<div class="scene">
+  <ol class="reel">
+    {
+      pieces.map((p) => (
+        <li class="item" data-piece={p.id} data-category={p.category} style={`--r:${(p.image.width / p.image.height).toFixed(4)}`}>
+          <Piece piece={p} sizes="(min-width: 900px) 55vw, 90vw" />
+          <div class="label">
+            <h3>{p.title}</h3>
+            {metaFor(p) && <p>{metaFor(p)}</p>}
+            {standinNote(p) && <p>{standinNote(p)}</p>}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="now" aria-live="polite"></div>
+</div>

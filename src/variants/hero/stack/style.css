@@ -1,0 +1,30 @@
+.hero-stack {
+  min-height: 100dvh;
+  padding: calc(var(--nav-h) + 1.5rem) var(--gutter) 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+.hero-stack .copy { display: grid; gap: clamp(1.1rem, 2vw, 1.6rem); align-content: center; order: -1; }
+.hero-stack .tagline { margin: 0; max-width: 30ch; font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.45; color: var(--soft); }
+.hero-stack .act { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }
+.hero-stack .status { margin: 0; font-size: 0.95rem; color: var(--soft); }
+.hero-stack .stage { display: grid; place-items: center; min-height: min(70dvh, 38rem); }
+.hero-stack .fallback img { width: auto; max-height: min(70dvh, 38rem); box-shadow: var(--shadow); }
+.hero-stack .live { width: min(100%, 26rem); height: min(70dvh, 34rem); }
+.hero-stack .stage.is-live .fallback { display: none; }
+/* each card is exactly its artwork: no panel color around it */
+.hero-stack .stack-card-content { background: transparent; display: grid; place-items: center; container-type: size; }
+.hero-stack .stack-card-shade { display: none; }
+.hero-stack .stack-card-face { overflow: visible; }
+.hero-stack .fit { width: min(100cqw, 100cqh * var(--ar)); aspect-ratio: var(--ar); box-shadow: var(--shadow); }
+
+@media (max-width: 899px) {
+  .hero-stack { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-top: calc(var(--nav-h) + 0.75rem); gap: 1.25rem; }
+  .hero-stack .copy { order: 0; }
+  .hero-stack .stage { overflow: clip; min-height: auto; }
+  /* a shorter stack keeps the name and the call to action on the first screen */
+  .hero-stack .live { height: min(46dvh, 24rem); }
+  .hero-stack .fallback img { max-height: min(46dvh, 24rem); }
+}

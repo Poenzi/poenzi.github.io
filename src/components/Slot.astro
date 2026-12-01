@@ -1,0 +1,31 @@
+---
+// One swappable part of the page. While the design lab is on, every variant is rendered and all but the
+// chosen one are hidden; once it is off, only the chosen variant is built.
+import { options, viewOf } from '../design/registry';
+import type { Slot } from '../design/design';
+import { site } from '../lib/content';
+
+interface Props {
+  name: Slot;
+  label: string;
+  id?: string;
+}
+const { name, label, id } = Astro.props;
+const chosen = site.design[name];
+const lab = site.design.lab;
+const open = lab === true || (Array.isArray(lab) && lab.includes(name));
+const list = options[name].filter((o) => open || o.id === chosen);
+---
+
+<section data-slot={name} id={id} aria-label={label}>
+  {
+    list.map((o) => {
+      const View = viewOf(name, o.id);
+      return (
+        <div class={`${name}-${o.id}`} data-variant={o.id} hidden={o.id !== chosen}>
+          <View active={o.id === chosen} />
+        </div>
+      );
+    })
+  }
+</section>

@@ -1,0 +1,89 @@
+---
+// Shared artwork viewer. Gallery links carry data-lightbox; without JavaScript they simply open the image.
+// Templates style it through the .lb classes and the --lb-* custom properties.
+---
+
+<dialog class="lb" aria-label="Artwork viewer" data-lenis-prevent>
+  <figure class="lb-fig">
+    <span class="lb-slot"></span>
+    <figcaption class="lb-cap">
+      <span class="lb-title"></span>
+      <span class="lb-meta"></span>
+      <span class="lb-credit"></span>
+    </figcaption>
+  </figure>
+  <div class="lb-bar">
+    <button class="lb-btn lb-prev" type="button">Previous</button>
+    <button class="lb-btn lb-next" type="button">Next</button>
+    <button class="lb-btn lb-close" type="button" autofocus>Close</button>
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lb')!;
+  const img = Object.assign(new Image(), { className: 'lb-img', decoding: 'async' });
+  dlg.querySelector('.lb-slot')!.replaceWith(img);
+  const [title, meta, credit] = ['.lb-title', '.lb-meta', '.lb-credit'].map((s) => dlg.querySelector<HTMLElement>(s)!);
+  let list: HTMLAnchorElement[] = [];
+  let at = 0;
+
+  function show(i: number) {
+    at = (i + list.length) % list.length;
+    const a = list[at];
+    img.src = a.href;
+    img.alt = a.dataset.alt ?? '';
+    title.textContent = a.dataset.title ?? '';
+    meta.textContent = a.dataset.meta ?? '';
+    credit.textContent = a.dataset.credit ?? '';
+    credit.hidden = !a.dataset.credit;
+    document.dispatchEvent(new CustomEvent('lb:show', { detail: a }));
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-lightbox]');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    // only what the visitor can currently see, in the order they see it
+    list = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]')].filter((el) => el.offsetParent !== null);
+    show(list.indexOf(a));
+    dlg.showModal();
+    document.dispatchEvent(new Event('lb:open'));
+  });
+
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(at - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(at + 1));
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => e.target === dlg && dlg.close()); // backdrop click
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  dlg.addEventListener('close', () => document.dispatchEvent(new Event('lb:close')));
+</script>
+
+<style is:global>
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    border: 0;
+    background: var(--lb-bg, #0e0e10);
+    color: var(--lb-ink, #f2f0ec);
+    display: none;
+    grid-template-rows: 1fr auto;
+    gap: 1rem;
+  }
+  .lb[open] { display: grid; }
+  .lb::backdrop { background: var(--lb-bg, #0e0e10); }
+  .lb-fig { margin: 0; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 0.75rem; place-items: center; }
+  .lb-img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+  .lb-cap { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: center; text-align: center; font-size: 0.95rem; }
+  .lb-title { font-weight: 600; }
+  .lb-meta, .lb-credit { opacity: 0.8; }
+  .lb-bar { display: flex; justify-content: center; gap: 0.5rem; }
+  .lb-btn { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; padding: 0.55rem 1.1rem; cursor: pointer; }
+  .lb-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

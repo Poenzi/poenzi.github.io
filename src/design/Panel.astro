@@ -1,0 +1,167 @@
+---
+// The design lab: pick a variant for each part of the page, colors, fonts and corners, then copy the
+// result as a link or as settings for site.yaml. Only rendered while design.lab is true.
+import { options } from './registry';
+import { PALETTES, SHAPES, SLOT_NAMES, SLOTS, TYPES } from './design';
+
+import { site } from '../lib/content';
+
+// a list in design.lab keeps only those groups open; everything else is settled
+const open = Array.isArray(site.design.lab) ? site.design.lab : null;
+const named = (o: Record<string, string>) => Object.entries(o).map(([id, label]) => ({ id, label }));
+const palettes = [
+  { id: 'art', label: 'From the art', dot: '' },
+  ...Object.entries(PALETTES).map(([id, p]) => ({ id, label: p.label, dot: `background:linear-gradient(90deg, ${p.bg} 50%, ${p.accent} 50%)` })),
+  { id: 'custom', label: 'Custom', dot: '' },
+];
+const groups = [
+  { key: 'type', label: 'Fonts', items: named(TYPES) },
+  { key: 'shape', label: 'Corners', items: named(SHAPES) },
+  ...SLOT_NAMES.map((s) => ({ key: s, label: SLOTS[s].label, items: options[s] })),
+].filter((g) => g.items.length > 1 && (!open || open.includes(g.key))); // settled choices drop out of the panel
+---
+
+<button class="dp-open" type="button" aria-expanded="false" aria-controls="dp">Design</button>
+<aside id="dp" class="dp" aria-label="Design controls" data-lenis-prevent hidden>
+  <header class="dp-head">
+    <h2>Design</h2>
+    <button type="button" class="dp-close">Close</button>
+  </header>
+  <form class="dp-body">
+    {!open && <fieldset>
+      <legend>Colors</legend>
+      <div class="dp-opts">
+        {palettes.map((o) => (
+          <label><input type="radio" name="palette" value={o.id} /><span>{o.dot && <i style={o.dot} />}{o.label}</span></label>
+        ))}
+      </div>
+      <div class="dp-custom">
+        <label>Background <input type="color" name="bg" /></label>
+        <label>Text <input type="color" name="ink" /></label>
+        <label>Accent <input type="color" name="accent" /></label>
+      </div>
+      <label class="dp-check"><input type="checkbox" name="follow" /> Colors follow the art in view</label>
+    </fieldset>}
+    {groups.map((g) => (
+      <fieldset>
+        <legend>{g.label}</legend>
+        <div class="dp-opts">
+          {g.items.map((o) => (
+            <label><input type="radio" name={g.key} value={o.id} /><span>{o.label}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    {!open && <fieldset>
+      <legend>Scrolling</legend>
+      <label class="dp-check"><input type="checkbox" name="smooth" /> Smooth scrolling</label>
+    </fieldset>}
+  </form>
+  <footer class="dp-foot">
+    <button type="button" data-act="shuffle">Shuffle</button>
+    <button type="button" data-act="reset">Reset</button>
+    <button type="button" data-act="link">Copy link</button>
+    <button type="button" data-act="yaml">Copy settings</button>
+  </footer>
+</aside>
+
+<script>
+  import { design } from './runtime';
+
+  const panel = document.getElementById('dp')!;
+  const open = document.querySelector<HTMLButtonElement>('.dp-open')!;
+  const form = panel.querySelector('form')!;
+
+  function sync() {
+    const d = design.get() as unknown as Record<string, string | boolean>;
+    const shown = design.colors() as unknown as Record<string, string>;
+    form.querySelectorAll<HTMLInputElement>('input').forEach((el) => {
+      if (el.type === 'radio') el.checked = d[el.name] === el.value;
+      else if (el.type === 'checkbox') el.checked = d[el.name] === true;
+      // pickers always show what is on screen, so Custom starts from the current colors
+      else el.value = shown[el.name];
+    });
+  }
+
+  form.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.type === 'color') return; // handled live below
+    design.set({ [el.name]: el.type === 'checkbox' ? el.checked : el.value });
+  });
+  form.addEventListener('input', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.type !== 'color') return;
+    const pick = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]`)!.value;
+    design.set({ palette: 'custom', bg: pick('bg'), ink: pick('ink'), accent: pick('accent') });
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  const toggle = (show: boolean) => {
+    panel.hidden = !show;
+    open.setAttribute('aria-expanded', String(show));
+    // on wide screens the page moves over so nothing hides behind the panel
+    document.documentElement.classList.toggle('dp-on', show);
+    window.dispatchEvent(new Event('resize'));
+    document.dispatchEvent(new Event('design:layout'));
+    if (show) sync();
+  };
+  open.addEventListener('click', () => toggle(panel.hidden !== false));
+  panel.querySelector('.dp-close')!.addEventListener('click', () => (toggle(false), open.focus()));
+  panel.addEventListener('keydown', (e) => e.key === 'Escape' && (toggle(false), open.focus()));
+
+  const acts: Record<string, (btn: HTMLButtonElement) => unknown> = {
+    shuffle: () => design.shuffle(),
+    reset: () => design.reset(),
+    link: (btn) => copy(btn, design.link()),
+    yaml: (btn) => copy(btn, design.yaml()),
+  };
+  async function copy(btn: HTMLButtonElement, text: string) {
+    const label = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+    } catch {
+      prompt('Copy this:', text);
+    }
+    setTimeout(() => (btn.textContent = label), 1800);
+  }
+  panel.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((btn) => btn.addEventListener('click', () => acts[btn.dataset.act!](btn)));
+
+  design.onChange(() => !panel.hidden && sync());
+</script>
+
+<style>
+  /* The panel keeps its own fixed look so it stays readable whatever design is on screen. */
+  .dp-open, .dp { font: 500 14px/1.35 system-ui, sans-serif; color: #f2f2f4; }
+  .dp-open { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; padding: 0.7rem 1.1rem; border: 1px solid #44444c; border-radius: 999px; background: #17171b; cursor: pointer; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6); }
+  .dp-open[aria-expanded='true'] { display: none; }
+  .dp { position: fixed; inset: 0 0 0 auto; z-index: 60; width: min(21rem, 100vw); display: grid; grid-template-rows: auto 1fr auto; background: #17171b; border-left: 1px solid #33333a; box-shadow: -18px 0 40px -20px rgb(0 0 0 / 0.7); color-scheme: dark; }
+  .dp-head, .dp-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 1rem; }
+  .dp-head { border-bottom: 1px solid #2b2b31; }
+  .dp-head h2 { font: 650 15px/1 system-ui, sans-serif; }
+  .dp-foot { border-top: 1px solid #2b2b31; display: grid; grid-template-columns: 1fr 1fr; }
+  .dp button { font: inherit; color: inherit; background: #26262c; border: 1px solid #3a3a42; border-radius: 8px; padding: 0.5rem 0.7rem; cursor: pointer; }
+  .dp button:hover { background: #303038; }
+  .dp-body { overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1rem 1rem; display: grid; gap: 1rem; align-content: start; }
+  .dp fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .dp legend { padding: 0; margin-bottom: 0.45rem; font-weight: 650; color: #a9a9b4; }
+  .dp-opts { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .dp-opts label { cursor: pointer; }
+  .dp-opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .dp-opts span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.65rem; border: 1px solid #3a3a42; border-radius: 8px; background: #1f1f24; }
+  .dp-opts i { width: 1.1rem; height: 0.8rem; border-radius: 3px; border: 1px solid #55555e; }
+  .dp-opts input:checked + span { background: #f2f2f4; color: #17171b; border-color: #f2f2f4; }
+  .dp-opts input:focus-visible + span, .dp :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+  .dp-custom { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-top: 0.6rem; }
+  .dp-custom label { display: inline-flex; align-items: center; gap: 0.4rem; color: #c9c9d2; }
+  .dp-custom input { width: 2rem; height: 1.6rem; padding: 0; border: 1px solid #55555e; border-radius: 4px; background: none; cursor: pointer; }
+  .dp-check { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; color: #c9c9d2; cursor: pointer; }
+  @media (max-width: 899px) {
+    .dp { inset: auto 0 0 0; width: auto; height: 58dvh; border-left: 0; border-top: 1px solid #33333a; }
+  }
+  @media (min-width: 900px) {
+    :global(html.dp-on body) { margin-right: 21rem; }
+    :global(html.dp-on) { --dp-w: 21rem; }
+    :global(html.dp-on #fx-backdrop) { right: 21rem; }
+  }
+</style>

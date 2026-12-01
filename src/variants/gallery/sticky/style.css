@@ -1,0 +1,24 @@
+.gallery-sticky { padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 5rem); }
+.gallery-sticky .head { padding-inline: var(--gutter); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.gallery-sticky .scene { padding-inline: var(--gutter); }
+.gallery-sticky .stage { display: none; }
+.gallery-sticky .list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 7vw, 4.5rem); }
+.gallery-sticky .block { display: grid; gap: 0.3rem; justify-items: start; }
+.gallery-sticky .block .thumb { display: block; width: fit-content; max-width: 100%; margin-bottom: 0.6rem; }
+.gallery-sticky .block img { width: auto; height: auto; max-width: 100%; max-height: 60dvh; box-shadow: var(--shadow); }
+.gallery-sticky .block h3 { margin: 0; }
+.gallery-sticky .block p { margin: 0; font-size: 0.92rem; color: var(--soft); }
+.gallery-sticky .open { all: unset; box-sizing: border-box; cursor: pointer; }
+.gallery-sticky .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.gallery-sticky.is-live .scene { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.gallery-sticky.is-live .stage { display: block; position: sticky; top: calc(var(--nav-h) + 2rem); height: calc(100dvh - var(--nav-h) - 4rem); }
+.gallery-sticky.is-live .art { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); }
+.gallery-sticky.is-live .art.is-current { opacity: 1; pointer-events: auto; }
+.gallery-sticky.is-live .art a { display: block; width: fit-content; max-width: 100%; }
+.gallery-sticky.is-live .art img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - var(--nav-h) - 4rem); box-shadow: var(--shadow); }
+.gallery-sticky.is-live .list { gap: 0; }
+.gallery-sticky.is-live .block { min-height: 55dvh; align-content: center; color: var(--soft); transition: color 0.3s var(--ease); }
+.gallery-sticky.is-live .block.is-current { color: var(--ink); }
+.gallery-sticky.is-live .block .thumb { display: none; }
+.gallery-sticky.is-live .block .open { color: inherit; }

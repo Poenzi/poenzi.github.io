@@ -1,0 +1,25 @@
+.gallery-index { padding: clamp(4rem, 9vw, 7rem) 0 clamp(3rem, 6vw, 5rem); }
+.gallery-index .head { padding-inline: var(--gutter); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.gallery-index .scene { padding-inline: var(--gutter); }
+.gallery-index .preview { display: none; }
+.gallery-index .titles { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
+.gallery-index .row { display: flex; align-items: center; gap: 1rem; }
+.gallery-index .thumb { flex: none; display: block; }
+.gallery-index .thumb img { width: auto; height: auto; max-width: 6rem; max-height: 6rem; display: block; box-shadow: var(--shadow); }
+.gallery-index .row h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+.gallery-index .row p { margin: 0.15rem 0 0; font-size: 0.92rem; color: var(--soft); }
+.gallery-index .open { all: unset; box-sizing: border-box; cursor: pointer; }
+.gallery-index .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.gallery-index.is-live .scene { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.gallery-index.is-live .preview { display: block; position: sticky; top: calc(var(--nav-h) + 2rem); height: calc(100dvh - var(--nav-h) - 4rem); }
+.gallery-index.is-live .art { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; align-content: center; gap: 0.8rem; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); }
+.gallery-index.is-live .art.is-current { opacity: 1; pointer-events: auto; }
+.gallery-index.is-live .art a { display: block; width: fit-content; max-width: 100%; }
+.gallery-index.is-live .art img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - var(--nav-h) - 9rem); box-shadow: var(--shadow); }
+.gallery-index.is-live .art figcaption { display: grid; gap: 0.15rem; justify-items: center; text-align: center; font-size: 0.92rem; color: var(--soft); }
+.gallery-index.is-live .art figcaption strong { font-size: 1.05rem; font-weight: 640; color: var(--ink); }
+.gallery-index.is-live .titles { gap: 0.2rem; }
+.gallery-index.is-live .thumb, .gallery-index.is-live .row p { display: none; }
+.gallery-index.is-live .row h3 { font-size: calc(clamp(1.4rem, 2.6vw, 2.4rem) * var(--display-size)); color: var(--soft); transition: color 0.3s var(--ease); }
+.gallery-index.is-live .row.is-current h3 { color: var(--ink); }

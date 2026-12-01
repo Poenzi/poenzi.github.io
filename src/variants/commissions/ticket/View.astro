@@ -1,0 +1,134 @@
+---
+// A ticket that prices a commission live and writes the request message, beside the full bill of sizes and terms.
+import './style.css';
+import Piece from '../../../components/Piece.astro';
+import { formatPrice, site } from '../../../lib/content';
+import { sheet } from '../../../lib/sheet';
+
+const prefix = formatPrice(0).replace('0', '');
+const messenger = site.contact.messenger;
+const first = sheet.tiers[0];
+---
+
+<div class="head">
+  <h2 class="display display-l" data-reveal>Commissions</h2>
+  <p class="status">{sheet.statusText}{sheet.slotsText && `, ${sheet.slotsText}`}. Prices in {sheet.currency}.</p>
+  {sheet.sample && <p class="sample">Sample prices and terms</p>}
+</div>
+<div class="cols">
+  <form class="ticket" data-reveal data-prices={JSON.stringify(sheet.priced)} data-prefix={prefix} data-artist={site.artist.name} aria-label="Build your commission request">
+    <div>
+      <label for="ticket-tier">Size</label>
+      <select id="ticket-tier" name="tier">{sheet.tiers.map((t, i) => <option value={i}>{t.name}</option>)}</select>
+    </div>
+    <fieldset class="pair">
+      <legend>Finish</legend>
+      <label class="check"><input type="radio" name="finish" value="sketch" /> <span>Sketch</span></label>
+      <label class="check"><input type="radio" name="finish" value="rendered" checked /> <span>Rendered</span></label>
+    </fieldset>
+    {
+      sheet.backgrounds.length > 0 && (
+        <div>
+          <label for="ticket-bg">Background <span class="hint">(rendered only)</span></label>
+          <select id="ticket-bg" name="background">
+            <option value="-1">None</option>
+            {sheet.backgrounds.map((b, i) => <option value={i}>{b.name}</option>)}
+          </select>
+        </div>
+      )
+    }
+    {
+      sheet.extraCharacter && (
+        <div>
+          <label for="ticket-extras">Extra characters</label>
+          <input id="ticket-extras" name="extras" type="number" min="0" max="5" step="1" value="0" inputmode="numeric" />
+        </div>
+      )
+    }
+    <div>
+      <label for="ticket-character">Character name</label>
+      <input id="ticket-character" name="character" type="text" maxlength="80" autocomplete="off" />
+    </div>
+    <div>
+      <label for="ticket-about">About the piece <span class="hint">(pose, outfit, mood)</span></label>
+      <textarea id="ticket-about" name="about" rows="3" maxlength="600"></textarea>
+    </div>
+    <div>
+      <label for="ticket-deadline">Deadline <span class="hint">(optional)</span></label>
+      <input id="ticket-deadline" name="deadline" type="text" maxlength="60" autocomplete="off" />
+    </div>
+    <div>
+      <p class="total-label">Starting at</p>
+      <output class="sum" name="sum">{first.renderedText}</output>
+    </div>
+    <p class="note" data-note>Starting estimate. She confirms the final quote in chat.{sheet.sample && ' Sample prices.'}</p>
+    {
+      messenger && (
+        <>
+          <label class="check tos"><input type="checkbox" name="tos" required /> <span>I've read the <a href="#terms" data-open-terms>Terms of Service</a></span></label>
+          <div class="message" data-js hidden>
+            <label for="ticket-message">Your message</label>
+            <textarea id="ticket-message" readonly rows="9"></textarea>
+          </div>
+          <div class="send">
+            <button type="button" class="btn btn-accent" data-copy="" data-js hidden disabled>1. Copy message</button>
+            <a class="btn btn-ghost" href={messenger} target="_blank" rel="noopener">2. Open Messenger</a>
+          </div>
+          <p class="note">Paste the message in the chat, then send your references.</p>
+        </>
+      )
+    }
+  </form>
+  <div class="bill">
+    <ol class="acts">
+      {
+        sheet.tiers.map((t) => (
+          <li class="act" data-reveal>
+            <div class="act-art">{t.ex && <Piece piece={t.ex} size="thumb" link={false} />}</div>
+            <div class="act-text">
+              <h3>{t.name}</h3>
+              {t.includes.length > 0 && <p>{t.includes.join(', ')}.</p>}
+              {t.exNote && <p class="small">{t.exNote}</p>}
+            </div>
+            <dl class="act-price">
+              <div><dt>Sketch</dt><dd>{t.sketchText}</dd></div>
+              <div><dt>Rendered</dt><dd>{t.renderedText}</dd></div>
+            </dl>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="terms">
+      <div data-reveal>
+        <h3>How it works</h3>
+        <ol class="steps">{sheet.process.map((s) => <li>{s}</li>)}</ol>
+      </div>
+      {
+        (sheet.extraCharacter || sheet.backgrounds.length > 0) && (
+          <div data-reveal>
+            <h3>Extras</h3>
+            <ul class="plain">
+              {sheet.extraCharacter && <li><span>Extra character</span><span>{sheet.extraCharacter.sketch} sketch, {sheet.extraCharacter.rendered} rendered</span></li>}
+              {sheet.backgrounds.map((b) => <li><span>{b.name} background</span><span>{b.text}</span></li>)}
+            </ul>
+          </div>
+        )
+      }
+      <dl class="facts" data-reveal>
+        {sheet.turnaround && (<div><dt>Turnaround</dt><dd>{sheet.turnaround}</dd></div>)}
+        {sheet.payment.length > 0 && (<div><dt>Payment</dt><dd>{sheet.payment.join(', ')}</dd></div>)}
+        {sheet.delivery && (<div><dt>Delivery</dt><dd>{sheet.delivery}</dd></div>)}
+      </dl>
+      {sheet.willDraw.length > 0 && (<div data-reveal><h3>Happy to draw</h3><ul class="list">{sheet.willDraw.map((x) => <li>{x}</li>)}</ul></div>)}
+      {sheet.wontDraw.length > 0 && (<div data-reveal><h3>Won't draw</h3><ul class="list">{sheet.wontDraw.map((x) => <li>{x}</li>)}</ul></div>)}
+    </div>
+    {
+      sheet.terms.length > 0 && (
+        <details class="tos-full" id="terms" data-reveal>
+          <summary>Terms of Service</summary>
+          <ol class="steps">{sheet.terms.map((t) => <li>{t}</li>)}</ol>
+        </details>
+      )
+    }
+  </div>
+</div>
