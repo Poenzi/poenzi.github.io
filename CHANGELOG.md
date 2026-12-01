@@ -179,6 +179,10 @@ Feedback, verbatim: "on the commission section the sample image doesnt go opaque
 - **Published** at poenzi.github.io from a fresh public repo, deployed by `.github/workflows/deploy.yml` on every push to `main`.
 - **The size guide dims the art below the picked size,** as the mockup did. Asked first, since it breaks the "never tinted" rule below; the client chose the dimming. It is the one exception: the example piece on the size guide only.
 
+Feedback, verbatim: "i also dont like how the terms of service is hidden within a drop down can you make it stand out more but still abit seemless"
+
+- **Terms are always open.** A "Terms of Service" heading with the agreement line under it, then each term numbered with its short title in bold ("No AI", "Refunds"), in the same hairline style as the rest of the sheet. Four columns on desktop, one on phones. The form's "Terms of Service" link scrolls to it.
+
 ## Decisions worth keeping for the next client
 
 - **Ask before building.** Find out the client's medium, the currency, how they deliver work, and who will update the site. Those answers shape the content model more than any visual choice does.

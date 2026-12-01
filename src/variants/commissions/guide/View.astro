@@ -10,6 +10,13 @@ const messenger = site.contact.messenger;
 // the largest size with an example shows every size at once
 const guide = [...sheet.tiers].reverse().find((t) => t.ex)?.ex;
 const start = Math.min(1, sheet.tiers.length - 1);
+// "Refunds. Before work starts..." shows "Refunds" as the term's title; a term with no short lead-in (the agreement line) becomes the intro
+const parsed = sheet.terms.map((t) => {
+  const m = t.match(/^([^.,]{1,24})\. (.+)$/s);
+  return m ? { title: m[1], body: m[2] } : { title: '', body: t };
+});
+const intro = parsed[0] && !parsed[0].title ? parsed[0].body : '';
+const terms = intro ? parsed.slice(1) : parsed;
 ---
 
 <div class="head">
@@ -102,7 +109,7 @@ const start = Math.min(1, sheet.tiers.length - 1);
       {
         messenger && (
           <>
-            <label class="check tos"><input type="checkbox" name="tos" required /> <span>I've read the <a href="#guide-terms" data-open-terms>Terms of Service</a></span></label>
+            <label class="check tos"><input type="checkbox" name="tos" required /> <span>I've read the <a href="#guide-terms">Terms of Service</a></span></label>
             <div class="message" data-js hidden>
               <label for="guide-message">Your message</label>
               <textarea id="guide-message" readonly rows="9"></textarea>
@@ -132,10 +139,20 @@ const start = Math.min(1, sheet.tiers.length - 1);
   {sheet.wontDraw.length > 0 && (<div data-reveal><h3>Won't draw</h3><ul class="list">{sheet.wontDraw.map((x) => <li>{x}</li>)}</ul></div>)}
 </div>
 {
-  sheet.terms.length > 0 && (
-    <details class="tos-full" id="guide-terms" data-reveal>
-      <summary>Terms of Service</summary>
-      <ol class="list">{sheet.terms.map((t) => <li>{t}</li>)}</ol>
-    </details>
+  terms.length > 0 && (
+    <section class="tos-full" id="guide-terms" aria-labelledby="guide-terms-title">
+      <div class="tos-head" data-reveal>
+        <h3 id="guide-terms-title" class="display">Terms of Service</h3>
+        {intro && <p>{intro}</p>}
+      </div>
+      <ol class="terms">
+        {terms.map((t) => (
+          <li data-reveal>
+            {t.title && <b>{t.title}</b>}
+            <span>{t.body}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

@@ -57,7 +57,6 @@ export const mount: Mount = (root, api) => {
   form.addEventListener('input', update, { signal: ac.signal });
   form.addEventListener('change', update, { signal: ac.signal });
   form.addEventListener('submit', (e) => e.preventDefault(), { signal: ac.signal });
-  form.querySelector('[data-open-terms]')?.addEventListener('click', () => root.querySelector<HTMLDetailsElement>('#guide-terms')?.setAttribute('open', ''), { signal: ac.signal });
   update();
   return () => {
     ac.abort();
